@@ -1,0 +1,122 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User profile with points and membership status.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "The unique user ID matching Firebase Auth UID" },
+        "displayName": { "type": "string", "description": "User display name" },
+        "email": { "type": "string", "description": "User email address" },
+        "points": { "type": "integer", "description": "Current points balance. 1 RMB = 100 points" },
+        "membershipType": { "type": "string", "enum": ["none", "trial", "standard"], "description": "Membership tier: none, trial (0.1/mo), standard (0.2/mo)" },
+        "membershipExpiry": { "type": "string", "description": "ISO timestamp for when membership expires" },
+        "createdAt": { "type": "string", "description": "ISO timestamp of registration" }
+      },
+      "required": ["uid", "points", "membershipType"]
+    },
+    "Skill": {
+      "title": "Skill Asset",
+      "description": "A downloadable skill artifact, prompt or code snippet.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique skill ID" },
+        "title": { "type": "string", "description": "Skill title" },
+        "description": { "type": "string", "description": "Short description of the skill" },
+        "content": { "type": "string", "description": "Actual prompt or code snippet" },
+        "price": { "type": "integer", "description": "Download cost in points (1 to 10 points)" },
+        "tags": { "type": "array", "description": "List of tags, max 5" },
+        "downloadCount": { "type": "integer", "description": "Number of times downloaded" },
+        "rating": { "type": "number", "description": "Average rating value" },
+        "ratingCount": { "type": "integer", "description": "Number of ratings submitted" },
+        "authorId": { "type": "string", "description": "User ID of the creator" },
+        "authorName": { "type": "string", "description": "Username of the creator" },
+        "createdAt": { "type": "string", "description": "ISO timestamp of creation" }
+      },
+      "required": ["id", "title", "description", "content", "price", "authorId"]
+    },
+    "Download": {
+      "title": "Download Record",
+      "description": "Logs when a user downloads/purchasess a skill to prevent double charging.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "ID format: userId_skillId" },
+        "userId": { "type": "string", "description": "User who downloaded" },
+        "skillId": { "type": "string", "description": "Skill that was downloaded" },
+        "downloadedAt": { "type": "string", "description": "ISO timestamp of purchase" }
+      },
+      "required": ["id", "userId", "skillId", "downloadedAt"]
+    },
+    "Review": {
+      "title": "User Review",
+      "description": "Evaluations and ratings of skills by users.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique review ID" },
+        "skillId": { "type": "string", "description": "Skill being reviewed" },
+        "userId": { "type": "string", "description": "Reviewer's user ID" },
+        "userName": { "type": "string", "description": "Reviewer's name" },
+        "rating": { "type": "integer", "description": "Rating score as integer (1 to 5)" },
+        "comment": { "type": "string", "description": "Review text content" },
+        "reply": { "type": "string", "description": "AI / Author response to this review" },
+        "createdAt": { "type": "string", "description": "ISO timestamp of review" }
+      },
+      "required": ["id", "skillId", "userId", "userName", "rating", "comment", "createdAt"]
+    },
+    "Recharge": {
+      "title": "Recharge History",
+      "description": "Simulated payment transaction logs for WeChat or Alipay.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique transaction ID" },
+        "userId": { "type": "string", "description": "User who recharged" },
+        "amount": { "type": "number", "description": "RMB amount ($0.01 minimum)" },
+        "points": { "type": "integer", "description": "Points credited (1 RMB = 100 points)" },
+        "paymentMethod": { "type": "string", "description": "alipay or wechat" },
+        "status": { "type": "string", "description": "success or pending" },
+        "createdAt": { "type": "string", "description": "ISO timestamp of purchase" }
+      },
+      "required": ["id", "userId", "amount", "points", "paymentMethod", "status", "createdAt"]
+    },
+    "Exchange": {
+      "title": "Exchange Record",
+      "description": "Logs that register points-based redemptions for gifts and memberships.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique redemption ID" },
+        "userId": { "type": "string", "description": "User who made exchange" },
+        "itemId": { "type": "string", "description": "Item ID exchanged" },
+        "itemName": { "type": "string", "description": "Item name" },
+        "pointsCost": { "type": "integer", "description": "Cost in points" },
+        "createdAt": { "type": "string", "description": "ISO timestamp of action" }
+      },
+      "required": ["id", "userId", "itemId", "itemName", "pointsCost", "createdAt"]
+    }
+  },
+  "firestore": {
+    "users": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Stored profiles and points of users"
+    },
+    "skills": {
+      "schema": { "$ref": "#/entities/Skill" },
+      "description": "Details of skills posted on the market"
+    },
+    "downloads": {
+      "schema": { "$ref": "#/entities/Download" },
+      "description": "User purchase / download history"
+    },
+    "reviews": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Users reviews, ratings, and thoughts on skills"
+    },
+    "recharges": {
+      "schema": { "$ref": "#/entities/Recharge" },
+      "description": "Recharges history and transactions"
+    },
+    "exchanges": {
+      "schema": { "$ref": "#/entities/Exchange" },
+      "description": "Exchange transaction logs"
+    }
+  }
+}

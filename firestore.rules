@@ -1,0 +1,81 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default rule (default deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // USERS COLLECTION
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId);
+    }
+
+    // SKILLS COLLECTION
+    match /skills/{skillId} {
+      allow read, list: if true; // Public listings
+      // Allow self-seeding (even by anonymous/admins) or creation by the signed-in author
+      allow create: if incoming().authorId == 'marketplace_admin' || (isSignedIn() && incoming().authorId == request.auth.uid);
+      allow update: if (
+        // Allow anyone to increment/update download count and rating statistics
+        incoming().diff(existing()).affectedKeys().hasOnly(['downloadCount', 'rating', 'ratingCount']) ||
+        // Allow author to update their own skill
+        (isSignedIn() && existing().authorId == request.auth.uid && incoming().authorId == request.auth.uid)
+      );
+      allow delete: if isSignedIn() && existing().authorId == request.auth.uid;
+    }
+
+    // DOWNLOADS COLLECTION
+    match /downloads/{downloadId} {
+      allow read, list: if isSignedIn() && (resource == null || resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn() && incoming().userId == request.auth.uid;
+    }
+
+    // REVIEWS COLLECTION
+    match /reviews/{reviewId} {
+      allow read, list: if true; // Public listings
+      // Allow seeding of admin reviews or creation by the signed-in reviewer
+      allow create: if incoming().userId == 'mock_admin_reviewer' || incoming().userId == 'mock_admin_reviewer_2' || (isSignedIn() && incoming().userId == request.auth.uid);
+      allow update: if isSignedIn() && (
+        // Review creator can update their review
+        existing().userId == request.auth.uid ||
+        // Admin or merchants can reply to reviews using update
+        incoming().diff(existing()).affectedKeys().hasOnly(['reply'])
+      );
+      allow delete: if isSignedIn() && existing().userId == request.auth.uid;
+    }
+
+    // RECHARGES COLLECTION
+    match /recharges/{rechargeId} {
+      allow read, list: if isSignedIn() && (resource == null || resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn() && incoming().userId == request.auth.uid;
+    }
+
+    // EXCHANGES COLLECTION
+    match /exchanges/{exchangeId} {
+      allow read, list: if isSignedIn() && (resource == null || resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn() && incoming().userId == request.auth.uid;
+    }
+
+    // Internal shortcut functions
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Skills交易分享平台",
+  "description": "一个提供Skills（提示词、黑科技代码、效率工具）交易、下载、充值、会员以及互动评分的全功能平台。支持微信、支付宝模拟充值与积分兑换系统。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
